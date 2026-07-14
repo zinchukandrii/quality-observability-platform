@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Quality Observability</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div><span class="eyebrow">ENGINEERING DATA PRODUCT</span><h1>Quality Observability</h1></div>
+    <span id="quality-status" class="status">Loading…</span>
+  </header>
+  <main>
+    <section class="notice"><strong>Synthetic data — demonstrator only.</strong> No employer, customer, or real production data.</section>
+    <section class="kpis" aria-label="Overview metrics">
+      <article><span>Production runs</span><strong id="run-count">—</strong></article>
+      <article><span>Batches</span><strong id="batch-count">—</strong></article>
+      <article><span>Inspection pass rate</span><strong id="pass-rate">—</strong></article>
+      <article><span>Mean changeover</span><strong id="changeover">—</strong></article>
+    </section>
+    <section class="grid">
+      <article class="panel"><div class="panel-head"><h2>Defect Pareto</h2><span>API-derived</span></div><div id="pareto" class="bars"></div></article>
+      <article class="panel"><div class="panel-head"><h2>Validation report</h2><span id="report-id">—</span></div><dl><div><dt>Rows checked</dt><dd id="rows-checked">—</dd></div><div><dt>Errors</dt><dd id="errors">—</dd></div><div><dt>Drift score</dt><dd id="drift">—</dd></div></dl></article>
+    </section>
+    <section class="panel"><div class="panel-head"><h2>Run trend</h2><span><i class="key planned"></i> Planned <i class="key actual"></i> Actual</span></div><div id="trends" class="trend"></div></section>
+  </main>
+  <footer>Generator provenance: deterministic synthetic fixtures · API is the only KPI source</footer>
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
