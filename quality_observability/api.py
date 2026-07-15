@@ -26,17 +26,24 @@ class ValidationRequest(BaseModel):
     dataset: dict[str, list[dict[str, Any]]]
     baseline: dict[str, list[dict[str, Any]]] | None = None
     temperature_drift_threshold: float = Field(default=5.0, gt=0)
+    quality_rate_drift_threshold: float = Field(default=0.10, gt=0)
 
 
 def _overview(dataset: dict[str, list[dict[str, Any]]]) -> dict[str, Any]:
     runs = dataset["production_runs"]
     batches = dataset["batches"]
     events = dataset["quality_events"]
+    defects = dataset["defects"]
+    aoi_signals = dataset["aoi_signals"]
     passed = sum(event.get("inspection_result") == "PASS" for event in events)
     return {
         "run_count": len(runs),
         "batch_count": len(batches),
         "quality_event_count": len(events),
+        "defect_count": len(defects),
+        "defect_quantity": sum(int(defect.get("quantity", 0)) for defect in defects),
+        "aoi_flagged_signal_count": sum(signal.get("flagged") is True for signal in aoi_signals),
+        "out_of_range_event_count": sum(event.get("out_of_range_flag") is True for event in events),
         "planned_units": sum(int(row.get("planned_units", 0)) for row in runs),
         "actual_units": sum(int(row.get("actual_units", 0)) for row in runs),
         "inspection_pass_rate": round(passed / len(events), 4) if events else 0.0,
@@ -50,11 +57,12 @@ def _overview(dataset: dict[str, list[dict[str, Any]]]) -> dict[str, Any]:
 
 
 def _pareto(dataset: dict[str, list[dict[str, Any]]]) -> dict[str, Any]:
-    counts = Counter(
-        str(event["defect_type"])
-        for event in dataset["quality_events"]
-        if event.get("inspection_result") == "FAIL" and event.get("defect_type")
-    )
+    counts = Counter()
+    for defect in dataset["defects"]:
+        defect_type = defect.get("defect_type")
+        quantity = defect.get("quantity")
+        if defect_type and isinstance(quantity, int) and quantity > 0:
+            counts[str(defect_type)] += quantity
     items = [
         {"defect_type": defect_type, "count": count}
         for defect_type, count in sorted(counts.items(), key=lambda item: (-item[1], item[0]))
@@ -114,6 +122,7 @@ def create_app(*, seed_demo: bool = False) -> FastAPI:
             payload.dataset,
             baseline=payload.baseline,
             temperature_drift_threshold=payload.temperature_drift_threshold,
+            quality_rate_drift_threshold=payload.quality_rate_drift_threshold,
         )
         report_id = uuid4().hex
         elapsed = perf_counter() - started

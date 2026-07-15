@@ -13,7 +13,12 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["coverage>=7,<8", "httpx>=0.28,<1.0", "pytest>=9.0,<10.0"]
+dev = [
+    "coverage>=7,<8",
+    "httpx>=0.28,<1.0",
+    "pytest>=9.0,<10.0",
+    "ruff>=0.9,<1.0",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -21,3 +26,7 @@ addopts = "-q"
 
 [tool.coverage.run]
 source = ["quality_observability"]
+
+[tool.coverage.report]
+fail_under = 85
+show_missing = true

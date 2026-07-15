@@ -6,7 +6,9 @@ from quality_observability.synthetic_data import generate_dataset
 
 def test_validate_endpoint_persists_report_and_exposes_metrics():
     client = TestClient(create_app())
-    payload = {"dataset": generate_dataset(seed=23, run_count=3)}
+    dataset = generate_dataset(seed=23, run_count=3)
+    expected_rows = sum(len(records) for records in dataset.values())
+    payload = {"dataset": dataset}
 
     response = client.post("/datasets/validate", json=payload)
 
@@ -14,7 +16,7 @@ def test_validate_endpoint_persists_report_and_exposes_metrics():
     body = response.json()
     assert body["is_valid"] is True
     assert body["report_id"]
-    assert body["rows_checked"] == 15
+    assert body["rows_checked"] == expected_rows
 
     stored = client.get(f"/reports/{body['report_id']}")
     assert stored.status_code == 200
@@ -22,7 +24,7 @@ def test_validate_endpoint_persists_report_and_exposes_metrics():
 
     metrics = client.get("/metrics")
     assert metrics.status_code == 200
-    assert "rows_valid 15" in metrics.text
+    assert f"rows_valid {expected_rows}" in metrics.text
     assert "rows_invalid 0" in metrics.text
     assert "validation_errors_total 0" in metrics.text
 
@@ -32,8 +34,19 @@ def test_analytics_endpoints_use_the_last_validated_dataset():
     dataset = generate_dataset(seed=29, run_count=4)
     for event in dataset["quality_events"]:
         event.update(inspection_result="PASS", defect_type=None, severity=0)
+    dataset["defects"] = []
     dataset["quality_events"][0].update(
         inspection_result="FAIL", defect_type="alignment", severity=3
+    )
+    dataset["defects"].append(
+        {
+            "defect_id": "DEF-TEST-000001",
+            "event_id": dataset["quality_events"][0]["event_id"],
+            "station_id": "AOI-01",
+            "defect_type": "alignment",
+            "severity": 3,
+            "quantity": 4,
+        }
     )
     assert client.post("/datasets/validate", json={"dataset": dataset}).status_code == 201
 
@@ -44,7 +57,8 @@ def test_analytics_endpoints_use_the_last_validated_dataset():
     assert overview.status_code == pareto.status_code == trends.status_code == 200
     assert overview.json()["run_count"] == 4
     assert overview.json()["batch_count"] == 8
-    assert pareto.json()["items"][0]["defect_type"] == "alignment"
+    assert overview.json()["defect_quantity"] == 4
+    assert pareto.json()["items"] == [{"defect_type": "alignment", "count": 4}]
     assert sum(point["run_count"] for point in trends.json()["items"]) == 4
 
 

@@ -51,8 +51,8 @@ main { padding: 24px; }
 .panel-head h2 { margin: 0; font-size: 18px; }
 .panel-head span { text-align: right; }
 .bars { display: grid; gap: 11px; }
-.bar-row { display: grid; grid-template-columns: minmax(0, 130px) minmax(0, 1fr) 35px; gap: 10px; align-items: center; }
-.bar-row > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar-row { display: grid; grid-template-columns: minmax(0, 160px) minmax(0, 1fr) 35px; gap: 10px; align-items: center; }
+.bar-row > span { font-size: 13px; overflow-wrap: anywhere; white-space: normal; }
 .bar { height: 10px; background: #1b3149; border-radius: 8px; overflow: hidden; }
 .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--teal), var(--gold)); }
 dl { margin: 0; }
@@ -77,7 +77,7 @@ footer { padding: 24px; border-top: 1px solid var(--line); overflow-wrap: anywhe
   .kpis article, .panel { padding: 17px; }
   .kpis strong { font-size: 29px; }
   .grid { grid-template-columns: minmax(0, 1fr); }
-  .bar-row { grid-template-columns: minmax(0, 95px) minmax(0, 1fr) 28px; gap: 8px; }
+  .bar-row { grid-template-columns: minmax(0, 120px) minmax(0, 1fr) 28px; gap: 8px; }
   .panel-head { align-items: start; }
   .panel-head span { max-width: 110px; overflow-wrap: anywhere; }
   footer { padding: 20px 18px 34px; }

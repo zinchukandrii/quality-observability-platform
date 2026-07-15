@@ -13,6 +13,13 @@ def test_dashboard_is_served_with_synthetic_data_provenance():
     assert page.status_code == stylesheet.status_code == script.status_code == 200
     assert "Synthetic data — demonstrator only" in page.text
     assert "Quality Observability" in page.text
+    assert "AOI flagged signals" in page.text
+    assert "Out-of-range events" in page.text
+    assert "aoi_flagged_signal_count" in script.text
+    assert "out_of_range_event_count" in script.text
+    assert "white-space: normal" in stylesheet.text
+    assert "minmax(0, 160px)" in stylesheet.text
+    assert "minmax(0, 120px)" in stylesheet.text
     assert "overflow-x: hidden" in stylesheet.text
     assert "minmax(0, 1fr)" in stylesheet.text
     assert "overflow-wrap: anywhere" in stylesheet.text

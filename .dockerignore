@@ -1,0 +1,14 @@
+.git
+.venv
+.pytest_cache
+.coverage
+htmlcov
+__pycache__
+*.py[cod]
+*.egg-info
+.env
+output
+data/generated
+.vscode
+.idea
+.DS_Store

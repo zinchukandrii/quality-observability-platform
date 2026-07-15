@@ -1,40 +1,104 @@
 # Data Validation & Quality Observability Platform
 
-A public engineering-data demonstrator built **only with synthetic data**. It models production runs, batches, inspection events and defects, then validates data quality and exposes explainable analytics.
+A public engineering-data demonstrator built **only with deterministic synthetic data**. It models production runs, batches, traceable inspection events, defects and AOI-like signals; validates quality; emits JSON reports; and visualises API-derived metrics in a local dashboard.
 
-> **Synthetic data — demonstrator only.** No employer, customer or production data is included.
+> **Synthetic data — demonstrator only.** No employer, customer, product, line, or real production parameter is included or inferred.
 
-## Goal
+## What it demonstrates
 
-Show reproducible Python engineering: deterministic data generation, validation rules, tests, API/metrics and a dashboard. The project does not claim real business impact.
+- Deterministic synthetic-data generation with cross-table references.
+- Fail-closed schema, range, cross-reference, traceability and event-semantics validation.
+- Temperature-mean and failure-rate drift warnings that remain distinct from structural errors.
+- FastAPI validation, report, analytics, dashboard and Prometheus-style metric surfaces.
+- A responsive web dashboard whose values are fetched from the API — no hard-coded KPI values.
+- Automated tests, coverage gate, container healthcheck and CI workflow.
 
-## Local run
+## Architecture
 
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -e '.[dev]'
-python -m pytest
-python -m uvicorn quality_observability.api:app --host 127.0.0.1 --port 8000
+```mermaid
+flowchart LR
+    A[Deterministic synthetic generator] --> B[Validation core]
+    B --> C[JSON validation report]
+    B --> D[FastAPI]
+    D --> E[Analytics endpoints]
+    D --> F[Prometheus-style metrics]
+    E --> G[Responsive dashboard]
+    C --> G
 ```
 
-Then open the local OpenAPI UI at `http://127.0.0.1:8000/docs`.
+## Run locally
+
+Requires Python 3.11+ and [`uv`](https://docs.astral.sh/uv/).
+
+```bash
+uv venv --python 3.11 .venv
+uv pip install --python .venv/bin/python -e '.[dev]'
+.venv/bin/python -m pytest
+.venv/bin/python -m uvicorn quality_observability.api:app --host 127.0.0.1 --port 8000
+```
+
+Open:
+
+- Dashboard: <http://127.0.0.1:8000/>
+- OpenAPI: <http://127.0.0.1:8000/docs>
+- Health: <http://127.0.0.1:8000/health>
+
+The default application instance contains a deterministic synthetic demo dataset for the dashboard. `create_app()` starts isolated test instances without preloaded data.
+
+## One-command Docker demo
+
+```bash
+docker compose up --build
+```
+
+Then open <http://127.0.0.1:8012/>. The host port is configurable without changing source:
+
+```bash
+QOP_PORT=8090 docker compose up --build
+```
+
+Stop it with:
+
+```bash
+docker compose down
+```
+
+## Screenshots
+
+| Desktop | Mobile |
+|---|---|
+| ![Desktop dashboard](docs/assets/dashboard-desktop.png) | ![Mobile dashboard](docs/assets/dashboard-mobile.png) |
+
+The screenshots were captured from the local synthetic demo after API load. They contain no employer, customer or real production data.
 
 ## API surface
 
 | Endpoint | Purpose |
 |---|---|
-| `POST /datasets/validate` | Validate a synthetic dataset and store a JSON report |
-| `GET /reports/{report_id}` | Read a stored validation report |
-| `GET /analytics/overview` | Return non-decorative KPI computed from the last submitted dataset |
-| `GET /analytics/pareto` | Return defect Pareto values from the last submitted dataset |
-| `GET /analytics/trends` | Return daily run/units trend values from the last submitted dataset |
-| `GET /metrics` | Return simple Prometheus-style quality and runtime metrics |
+| `GET /health` | Liveness endpoint; reports `synthetic-only` classification. |
+| `POST /datasets/validate` | Validate a synthetic dataset and persist a JSON report in memory. |
+| `GET /reports/latest` | Read the most recently generated report. |
+| `GET /reports/{report_id}` | Read a stored validation report. |
+| `GET /analytics/overview` | Compute non-decorative KPI from the last validated dataset. |
+| `GET /analytics/pareto` | Return defect Pareto values from the last validated dataset. |
+| `GET /analytics/trends` | Return daily planned/actual unit trend values. |
+| `GET /metrics` | Return Prometheus-style quality and runtime metrics. |
 
-The initial API keeps reports in memory. Persistent storage, Docker, CI and the dashboard are separate milestones.
+## Verification commands
 
-## Data model
+```bash
+.venv/bin/python -m ruff check .
+.venv/bin/python -m coverage run -m pytest
+.venv/bin/python -m coverage report --fail-under=85
+```
 
-See [`docs/data-contract.md`](docs/data-contract.md).
+The GitHub Actions workflow repeats lint, tests, coverage, Docker build and live HTTP smoke after a future push. It is stored locally in [`.github/workflows/ci.yml`](.github/workflows/ci.yml); no repository has been published from this workspace.
 
-Privacy and release policy: [`docs/privacy.md`](docs/privacy.md).
+## Data model and limits
+
+- Contract: [`docs/data-contract.md`](docs/data-contract.md)
+- Privacy/release rules: [`docs/privacy.md`](docs/privacy.md)
+- Portfolio narrative: [`docs/portfolio-case-study.md`](docs/portfolio-case-study.md)
+- Candidate recording script: [`docs/demo-script.md`](docs/demo-script.md)
+
+This is a portfolio demonstrator, not a production monitoring system. Reports are intentionally in-memory; persistence, authentication, real manufacturing connectors and claims of business impact are out of scope.

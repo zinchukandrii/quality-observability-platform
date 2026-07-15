@@ -8,6 +8,9 @@ async function load(){
   document.querySelector('#changeover').textContent=`${fmt(o.mean_changeover_minutes)} min`;
   document.querySelector('#rows-checked').textContent=fmt(r.rows_checked);
   document.querySelector('#errors').textContent=fmt(r.errors.length);
+  document.querySelector('#defect-quantity').textContent=fmt(o.defect_quantity);
+  document.querySelector('#aoi-flags').textContent=fmt(o.aoi_flagged_signal_count);
+  document.querySelector('#out-of-range-events').textContent=fmt(o.out_of_range_event_count);
   document.querySelector('#drift').textContent=fmt(r.drift_score);
   document.querySelector('#report-id').textContent=r.report_id.slice(0,8);
   const max=Math.max(1,...p.items.map(x=>x.count));

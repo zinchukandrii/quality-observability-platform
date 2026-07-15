@@ -1,0 +1,17 @@
+name: quality-observability
+
+services:
+  app:
+    build:
+      context: .
+    ports:
+      - "${QOP_PORT:-8012}:8000"
+    environment:
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONUNBUFFERED: "1"
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; assert urlopen('http://127.0.0.1:8000/health', timeout=2).status == 200"]
+      interval: 20s
+      timeout: 4s
+      start_period: 8s
+      retries: 3
