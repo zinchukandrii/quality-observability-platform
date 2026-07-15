@@ -7,25 +7,49 @@
   <link rel="stylesheet" href="/static/styles.css">
 </head>
 <body>
-  <header class="topbar">
-    <div><span class="eyebrow">ENGINEERING DATA PRODUCT</span><h1>Quality Observability</h1></div>
-    <span id="quality-status" class="status">Loading…</span>
-  </header>
-  <main>
-    <section class="notice"><strong>Synthetic data — demonstrator only.</strong> No employer, customer, or real production data.</section>
-    <section class="kpis" aria-label="Overview metrics">
-      <article><span>Production runs</span><strong id="run-count">—</strong></article>
-      <article><span>Batches</span><strong id="batch-count">—</strong></article>
-      <article><span>Inspection pass rate</span><strong id="pass-rate">—</strong></article>
-      <article><span>Mean changeover</span><strong id="changeover">—</strong></article>
-    </section>
-    <section class="grid">
-      <article class="panel"><div class="panel-head"><h2>Defect Pareto</h2><span>API-derived</span></div><div id="pareto" class="bars"></div></article>
-      <article class="panel"><div class="panel-head"><h2>Validation &amp; anomaly signals</h2><span id="report-id">—</span></div><dl><div><dt>Rows checked</dt><dd id="rows-checked">—</dd></div><div><dt>Errors</dt><dd id="errors">—</dd></div><div><dt>Defect quantity</dt><dd id="defect-quantity">—</dd></div><div><dt>AOI flagged signals</dt><dd id="aoi-flags">—</dd></div><div><dt>Out-of-range events</dt><dd id="out-of-range-events">—</dd></div><div><dt>Drift score</dt><dd id="drift">—</dd></div></dl></article>
-    </section>
-    <section class="panel"><div class="panel-head"><h2>Run trend</h2><span><i class="key planned"></i> Planned <i class="key actual"></i> Actual</span></div><div id="trends" class="trend"></div></section>
-  </main>
-  <footer>Generator provenance: deterministic synthetic fixtures · API is the only KPI source</footer>
+  <div class="dashboard-shell">
+    <aside class="app-sidebar" aria-label="Application navigation">
+      <a class="product-mark" href="#overview" aria-label="Quality Observability home"><span>Q</span><strong>quality<span>obs</span></strong></a>
+      <nav class="sidebar-nav">
+        <a class="nav-item active" href="#overview"><i>▦</i><span>Overview</span></a>
+        <a class="nav-item" href="#quality-signals"><i>⌁</i><span>Quality signals</span></a>
+        <a class="nav-item" href="#run-trend"><i>↗</i><span>Run trend</span></a>
+      </nav>
+      <div class="sidebar-footer"><span class="live-dot"></span><span>Synthetic environment</span></div>
+    </aside>
+
+    <div class="app-content">
+      <header class="app-toolbar">
+        <div class="breadcrumb"><span>Quality observability</span><b>/</b><strong>Overview</strong></div>
+        <div class="toolbar-actions"><span class="classification"><i></i>Synthetic-only data</span><button id="refresh-data" type="button"><span>↻</span> Refresh data</button></div>
+      </header>
+
+      <main id="overview">
+        <section class="page-heading">
+          <div><p class="eyebrow">ENGINEERING DATA PRODUCT</p><h1>Quality overview</h1><p>Trust signals, defect patterns and validation context from one deterministic data pipeline.</p></div>
+          <div class="report-status"><span class="report-status-label">LATEST VALIDATION REPORT</span><strong id="report-id">—</strong><span id="quality-status" class="status">Loading…</span></div>
+        </section>
+
+        <section class="provenance-notice"><span class="notice-icon">i</span><div><strong>Synthetic data — demonstrator only.</strong><span>No employer, customer, or real production data. Every dashboard value is loaded from the API.</span></div></section>
+
+        <section class="kpi-grid" aria-label="Overview metrics">
+          <article class="kpi-card"><div class="kpi-card-head"><span>Production runs</span><i>API</i></div><strong id="run-count">—</strong><p>Generated runs in the current synthetic dataset.</p></article>
+          <article class="kpi-card"><div class="kpi-card-head"><span>Batches</span><i>API</i></div><strong id="batch-count">—</strong><p>Traceable batches across all generated runs.</p></article>
+          <article class="kpi-card kpi-card-positive"><div class="kpi-card-head"><span>Inspection pass rate</span><i>API</i></div><strong id="pass-rate">—</strong><p>Passed inspections divided by all inspections.</p></article>
+          <article class="kpi-card"><div class="kpi-card-head"><span>Mean changeover</span><i>API</i></div><strong id="changeover">—</strong><p>Average setup transition duration in minutes.</p></article>
+        </section>
+
+        <section class="dashboard-grid">
+          <article class="panel panel-wide"><header class="panel-head"><div><span class="panel-kicker">ANALYSIS</span><h2>Defect Pareto</h2></div><span class="panel-meta">API-derived · quantity</span></header><div id="pareto" class="bars"></div></article>
+          <article id="quality-signals" class="panel signal-panel"><header class="panel-head"><div><span class="panel-kicker">VALIDATION</span><h2>Quality signals</h2></div><span class="signal-state">Live</span></header><dl class="signal-list"><div><dt>Rows checked</dt><dd id="rows-checked">—</dd></div><div><dt>Validation errors</dt><dd id="errors">—</dd></div><div><dt>Defect quantity</dt><dd id="defect-quantity">—</dd></div><div><dt>AOI flagged signals</dt><dd id="aoi-flags">—</dd></div><div><dt>Out-of-range events</dt><dd id="out-of-range-events">—</dd></div><div><dt>Drift score</dt><dd id="drift">—</dd></div></dl></article>
+        </section>
+
+        <section id="run-trend" class="panel trend-panel"><header class="panel-head"><div><span class="panel-kicker">THROUGHPUT</span><h2>Run trend</h2></div><div class="legend"><span><i class="key planned"></i>Planned</span><span><i class="key actual"></i>Actual</span></div></header><div id="trends" class="trend"></div></section>
+      </main>
+
+      <footer class="app-footer"><div><span class="footer-label">PROVENANCE</span><strong>Deterministic synthetic fixtures</strong></div><div><span class="footer-label">DATA FLOW</span><strong>Generator → validation → JSON report → API → dashboard</strong></div><div><span class="footer-label">KPI SOURCE</span><strong>API only</strong></div></footer>
+    </div>
+  </div>
   <script src="/static/app.js" defer></script>
 </body>
 </html>
