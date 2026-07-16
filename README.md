@@ -63,6 +63,19 @@ Stop it with:
 docker compose down
 ```
 
+## Power BI-ready export
+
+The repository also produces a reproducible CSV import package for a business-facing Power BI report:
+
+```bash
+.venv/bin/python scripts/export_power_bi_dataset.py \
+  --output-dir output/power-bi \
+  --seed 20260716 \
+  --run-count 30
+```
+
+The package contains relational synthetic tables, a denormalised run summary and a provenance manifest. It does **not** contain a `.pbix` file; see [`docs/power-bi-import-guide.md`](docs/power-bi-import-guide.md) for the model, DAX measures and four-page report specification.
+
 ## Screenshots
 
 | Desktop | Mobile |
