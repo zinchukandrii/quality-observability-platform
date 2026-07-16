@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: quality-observability-platform
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    autoDeploy: true
