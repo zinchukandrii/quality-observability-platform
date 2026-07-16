@@ -10,6 +10,7 @@ A public engineering-data demonstrator built **only with deterministic synthetic
 - Fail-closed schema, range, cross-reference, traceability and event-semantics validation.
 - Temperature-mean and failure-rate drift warnings that remain distinct from structural errors.
 - FastAPI validation, report, analytics, dashboard and Prometheus-style metric surfaces.
+- A local DuckDB analytical warehouse with staged source tables, dimensions, facts, a run-quality mart and executed integrity checks.
 - A responsive web dashboard whose values are fetched from the API — no hard-coded KPI values.
 - Automated tests, coverage gate, container healthcheck and CI workflow.
 
@@ -62,6 +63,19 @@ Stop it with:
 ```bash
 docker compose down
 ```
+
+## Local DuckDB analytical warehouse
+
+Build an inspectable local analytical model from the same deterministic synthetic generator:
+
+```bash
+.venv/bin/python scripts/build_duckdb_warehouse.py \
+  --output-path output/warehouse/quality_observability.duckdb \
+  --seed 20260716 \
+  --run-count 30
+```
+
+It creates stage tables, `dim_runs`, `dim_batches`, three fact tables, `mart_run_quality` and an executed `data_quality_checks` table. See [`docs/duckdb-warehouse.md`](docs/duckdb-warehouse.md) for the model, example SQL and scope boundary.
 
 ## Power BI-ready export
 
